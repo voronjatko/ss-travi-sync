@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Відкрити ss-travi у двох вкладках (Kiwi)</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f6f8fb;}
+  .card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,50,0.08);max-width:520px;text-align:center;}
+  h1{margin:0 0 8px;font-size:20px;}
+  p{color:#555;margin:0 0 16px;}
+  button{background:#2563eb;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-size:16px;cursor:pointer;}
+  input{padding:8px;border:1px solid #ddd;border-radius:8px;width:200px;margin-right:8px;}
+  .note{margin-top:12px;color:#666;font-size:13px;}
+  .ok{color:green;margin-top:12px;font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Відкрити ss-travi у двох вкладках (Kiwi)</h1>
+    <p>Натисни кнопку — відкриються дві вкладки з <b>ss-travi.com</b>. Якщо встановлений Kiwi Browser — він відкриє автоматично.</p>
+    <div style="margin-bottom:12px;">
+      <input id="sess" placeholder="код сесії (залиш пустим)" />
+      <button id="openBtn">Відкрити в Kiwi (2 вкладки)</button>
+    </div>
+    <div id="msg" class="note">Після відкриття вкладок — онови сторінки, щоб Tampermonkey-скрипт зчитав параметр <code>?session=...</code>.</div>
+    <div id="ok" class="ok" style="display:none">Сесія запущена ✅</div>
+  </div>
+
+<script>
+(function(){
+  const target = 'https://ss-travi.com/International/index.php';
+  const openBtn = document.getElementById('openBtn');
+  const sessInput = document.getElementById('sess');
+  const ok = document.getElementById('ok');
+  const msg = document.getElementById('msg');
+
+  function gen() { return Math.random().toString(36).substring(2,9); }
+
+  function intentForUrl(url) {
+    try {
+      const u = new URL(url);
+      const hostPath = u.host + u.pathname + (u.search || '');
+      return 'intent://' + hostPath + '#Intent;scheme=' + u.protocol.replace(':','') + ';package=org.kiwibrowser.browser;end';
+    } catch(e){ return null; }
+  }
+
+  function openInKiwi(url) {
+    const intentUrl = intentForUrl(url);
+    const opened = window.open(intentUrl, '_blank');
+    setTimeout(()=> {
+      try {
+        if (!opened || opened.closed) window.open(url, '_blank');
+      } catch(e){ window.open(url, '_blank'); }
+    }, 700);
+  }
+
+  openBtn.addEventListener('click', ()=>{
+    let s = sessInput.value.trim();
+    if (!s) s = gen();
+    sessInput.value = s;
+    const url = target + '?session=' + encodeURIComponent(s);
+    openInKiwi(url);
+    setTimeout(()=> openInKiwi(url), 300);
+    ok.style.display = 'block';
+    msg.textContent = 'Відкрито дві вкладки із сесією: ' + s;
+  });
+})();
+</script>
+</body>
+</html>
